@@ -3,22 +3,52 @@ using NUnit.Framework;
 
 namespace Loans.Tests
 {
+    [Category("Product Comparison")]
     public class ProductComparerShould
     {
+        private List<LoanProduct> products;
+        private ProductComparer sut;
+
+        [OneTimeSetUp]
+        public void OneTimeSetup()
+        {
+            // Simulate long setup init time for this list of products
+            // We assume that this list will not be modified by any tests
+            // asa this will potentially break other tests (i.e. break test isolation)
+            products = new List<LoanProduct>
+            {
+                new LoanProduct(1, "a", 1),
+                new LoanProduct(2, "b", 2),
+                new LoanProduct(3, "c", 3)
+            };
+        }
+
+        [OneTimeTearDown]
+        public void OneTimeTearDown()
+        {
+            // Run after last test in this test class (fixture) executes
+            // e.g. disposing of shared expensive setup performed in OneTimeSetup
+
+            // products.Dispose(); e.g. if products implemented IDisposable
+        }
+
+        [SetUp]
+        public void Setup()
+        {            
+            sut = new ProductComparer(new LoanAmount("USD", 200_000m), products);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            // Runs after each test executes.
+            // sut.Dispose();
+        }
+
         [Test]
         public void ReturnCorrectNumberOfComparisons()
         {
-            var products = new List<LoanProduct>
-             {
-                 new LoanProduct(1, "a", 1),
-                 new LoanProduct(2, "b", 2),
-                 new LoanProduct(3, "c", 3)
-             };
-
-            var sut = new ProductComparer(new LoanAmount("USD", 200_000m), products);
-
-            List<MonthlyRepaymentComparison> comparisons =
-                sut.CompareMonthlyRepayments(new LoanTerm(30));
+            List<MonthlyRepaymentComparison> comparisons = sut.CompareMonthlyRepayments(new LoanTerm(30));
 
             Assert.That(comparisons, Has.Exactly(3).Items);
         }
@@ -26,17 +56,7 @@ namespace Loans.Tests
         [Test]
         public void NotReturnDuplicateComparisons()
         {
-            var products = new List<LoanProduct>
-             {
-                 new LoanProduct(1, "a", 1),
-                 new LoanProduct(2, "b", 2),
-                 new LoanProduct(3, "c", 3)
-             };
-
-            var sut = new ProductComparer(new LoanAmount("USD", 200_000m), products);
-
-            List<MonthlyRepaymentComparison> comparisons =
-                sut.CompareMonthlyRepayments(new LoanTerm(30));
+            List<MonthlyRepaymentComparison> comparisons = sut.CompareMonthlyRepayments(new LoanTerm(30));
 
             Assert.That(comparisons, Is.Unique);
         }
@@ -44,17 +64,7 @@ namespace Loans.Tests
         [Test]
         public void ReturnComparisonForFirstProduct()
         {
-            var products = new List<LoanProduct>
-            {
-                new LoanProduct(1, "a", 1),
-                new LoanProduct(2, "b", 2),
-                new LoanProduct(3, "c", 3)
-            };
-
-            var sut = new ProductComparer(new LoanAmount("USD", 200_000m), products);
-
-            List<MonthlyRepaymentComparison> comparisons =
-                sut.CompareMonthlyRepayments(new LoanTerm(30));
+            List<MonthlyRepaymentComparison> comparisons = sut.CompareMonthlyRepayments(new LoanTerm(30));
 
             // Need to also know the expected monthly repayment
             var expectedProduct = new MonthlyRepaymentComparison("a", 1, new decimal(643.28d));
@@ -65,15 +75,6 @@ namespace Loans.Tests
         [Test]
         public void ReturnComparisonForFirstProduct_WithPartialKnownExpectedValues()
         {
-            var products = new List<LoanProduct>
-            {
-                new LoanProduct(1, "a", 1),
-                new LoanProduct(2, "b", 2),
-                new LoanProduct(3, "c", 3)
-            };
-
-            var sut = new ProductComparer(new LoanAmount("USD", 200_000m), products);
-
             List<MonthlyRepaymentComparison> comparisons =
                 sut.CompareMonthlyRepayments(new LoanTerm(30));
 

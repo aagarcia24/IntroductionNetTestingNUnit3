@@ -3,10 +3,10 @@ using NUnit.Framework;
 
 namespace Loans.Tests
 {
-    [TestFixture]
+    //[Ignore("Need to complete update work.")]
     public class LoanTermShould
     {
-        [Test]
+        [Test]        
         public void ReturnTermInMonths()
         {
             var sut = new LoanTerm(1);
