@@ -8,7 +8,7 @@ namespace Loans.Domain.Applications
         {
             var monthly = (double)annualInterestRate / 100 / 12 * (double)loanAmount.Principal / (1 - Math.Pow(1 + ((double)annualInterestRate / 100 / 12), -loanTerm.ToMonths()));
 
-            return new decimal(Math.Round(monthly, 2, MidpointRounding.AwayFromZero));
+            return decimal.Round((decimal)Math.Round(monthly, 2, MidpointRounding.AwayFromZero), 2, MidpointRounding.AwayFromZero);
         }
     }
 }

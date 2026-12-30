@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace Loans.Tests
 {
-    [Category("Product Comparison")]
+    [ProductComparison]
     public class ProductComparerShould
     {
         private List<LoanProduct> products;
@@ -34,7 +34,7 @@ namespace Loans.Tests
 
         [SetUp]
         public void Setup()
-        {            
+        {
             sut = new ProductComparer(new LoanAmount("USD", 200_000m), products);
         }
 
@@ -67,7 +67,7 @@ namespace Loans.Tests
             List<MonthlyRepaymentComparison> comparisons = sut.CompareMonthlyRepayments(new LoanTerm(30));
 
             // Need to also know the expected monthly repayment
-            var expectedProduct = new MonthlyRepaymentComparison("a", 1, new decimal(643.28d));
+            var expectedProduct = new MonthlyRepaymentComparison("a", 1, 643.28m);
 
             Assert.That(comparisons, Does.Contain(expectedProduct));
         }
@@ -88,6 +88,9 @@ namespace Loans.Tests
 
             Assert.That(comparisons, Has.Exactly(1).Matches<MonthlyRepaymentComparison>(item =>
                 item.ProductName == "a" && item.InterestRate == 1 && item.MonthlyRepayment > 0));
+
+            Assert.That(comparisons, Has.Exactly(1)
+                .Matches(new MonthlyRepaymentGreaterThanZeroConstraint("a", 1)));
         }
     }
 }
